@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="description" content="NEON-SNAKE 2026 世界观、技术设定与常见问题。"/>
+<meta name="theme-color" content="#020205"/>
+<title>技术规格 | Lore &amp; Tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+        body { background: #020205; color: #fff; font-family: 'Rajdhani', sans-serif; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-text-pink { color: #ff00ff; text-shadow: 0 0 10px #ff00ff; }
+    </style>
+</head>
+<body>
+<nav class="h-20 glass-panel flex items-center justify-between px-12 fixed top-0 w-full z-50">
+<a class="flex items-center gap-3" href="index.html">
+<iconify-icon class="text-3xl text-cyan-400" icon="mdi:snake"></iconify-icon>
+<span class="font-orbitron text-2xl font-black">NEON-SNAKE <span class="text-pink-500">2026</span></span>
+</a>
+<div class="flex gap-10 font-orbitron text-sm uppercase">
+<a href="index.html">Home</a>
+<a href="play.html">Play</a>
+<a href="leaderboard.html">Leaderboard</a>
+<a class="text-pink-500" href="about.html">About</a>
+</div>
+</nav>
+<main class="pt-32 pb-20 container mx-auto px-6 max-w-4xl">
+<section class="mb-20">
+<h1 class="font-orbitron text-5xl font-black neon-text-pink italic mb-10">THE_LORE</h1>
+<div class="glass-panel p-10 rounded-2xl space-y-6 text-gray-400 leading-relaxed text-lg">
+<p>在 2026 年，现实与虚拟的边界已经模糊。NEON-SNAKE 不仅仅是一款游戏，它是一个基于全球神经链路协议（Neural-Link v2.0）的同步实验。</p>
+<p>每一根在屏幕上游动的光束，都代表着一个正在被处理的数据包。玩家的操作不仅是在寻求高分，更是在协助全球神经元网络进行碎片化清理。每一次吞噬，都是对赛博空间的一次净化。</p>
+</div>
+</section>
+<section class="mb-20">
+<h2 class="font-orbitron text-3xl font-bold mb-10 uppercase tracking-widest border-b border-pink-500 pb-4">Tech Specs</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="glass-panel p-6 rounded-xl flex items-center gap-4">
+<iconify-icon class="text-4xl text-yellow-500" icon="mdi:lightning-bolt"></iconify-icon>
+<div><h4 class="font-orbitron text-sm">Latency</h4><p class="text-xs text-gray-500">0.01ms Local-Sync</p></div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex items-center gap-4">
+<iconify-icon class="text-4xl text-cyan-500" icon="mdi:web"></iconify-icon>
+<div><h4 class="font-orbitron text-sm">Engine</h4><p class="text-xs text-gray-500">WASM + WebGPU v2.1</p></div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex items-center gap-4">
+<iconify-icon class="text-4xl text-green-500" icon="mdi:shield-check"></iconify-icon>
+<div><h4 class="font-orbitron text-sm">Encryption</h4><p class="text-xs text-gray-500">AES-512 Quantum-Resistant</p></div>
+</div>
+<div class="glass-panel p-6 rounded-xl flex items-center gap-4">
+<iconify-icon class="text-4xl text-pink-500" icon="mdi:memory"></iconify-icon>
+<div><h4 class="font-orbitron text-sm">Memory</h4><p class="text-xs text-gray-500">Distributed Cloud P2P</p></div>
+</div>
+</div>
+</section>
+<section>
+<h2 class="font-orbitron text-3xl font-bold mb-10 uppercase tracking-widest border-b border-pink-500 pb-4">FAQ</h2>
+<div class="space-y-4">
+<details class="glass-panel p-6 rounded-xl group cursor-pointer">
+<summary class="list-none font-bold text-lg flex justify-between">如何提升同步等级？<iconify-icon class="group-open:rotate-45 transition-transform" icon="mdi:plus"></iconify-icon></summary>
+<p class="mt-4 text-gray-500">每收集 50 个数据包，系统将自动升级。升级后移动速度将永久提升 15%，且掉落积分倍率增加。</p>
+</details>
+<details class="glass-panel p-6 rounded-xl group cursor-pointer">
+<summary class="list-none font-bold text-lg flex justify-between">支持外设接入吗？<iconify-icon class="group-open:rotate-45 transition-transform" icon="mdi:plus"></iconify-icon></summary>
+<p class="mt-4 text-gray-500">支持。您可以连接 2026 年标准版神经感应头盔或传统的 WASD 物理键盘。我们推荐使用神经接入以获得极致体验。</p>
+</details>
+</div>
+</section>
+</main>
+<footer class="py-20 border-t border-white/5 text-center">
+<p class="font-orbitron text-gray-600 text-xs tracking-[0.3em] uppercase">© 2026 NEURAL DYNAMICS. ALL CODES ENCRYPTED.</p>
+</footer>
+</body>
+</html>

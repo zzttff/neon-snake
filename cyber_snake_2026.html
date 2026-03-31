@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="description" content="NEON-SNAKE 2026 完整赛博终端：成就、换肤、设置与贪吃蛇。"/>
+<meta name="theme-color" content="#050505"/>
+<title>NEON-SNAKE 2026 | 赛博霓虹贪吃蛇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #39ff14;
+            --bg-dark: #050505;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+            background-image: 
+                linear-gradient(rgba(18, 16, 16, 0.8) 50%, transparent 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.05), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.05));
+            background-size: 100% 2px, 3px 100%;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        .cyber-grid {
+            background-image: 
+                linear-gradient(to right, rgba(0, 243, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 243, 255, 0.05) 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        .neon-border {
+            box-shadow: 0 0 10px var(--neon-blue), inset 0 0 5px var(--neon-blue);
+            border: 1px solid var(--neon-blue);
+        }
+
+        .neon-text-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue);
+        }
+
+        .neon-text-pink {
+            color: var(--neon-pink);
+            text-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink);
+        }
+
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        /* 扫描线动画 */
+        .scanline {
+            width: 100%;
+            height: 100px;
+            z-index: 10;
+            background: linear-gradient(0deg, rgba(0, 243, 255, 0) 0%, rgba(0, 243, 255, 0.1) 50%, rgba(0, 243, 255, 0) 100%);
+            opacity: 0.1;
+            position: absolute;
+            bottom: 100%;
+            animation: scanline 8s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { bottom: 100%; }
+            100% { bottom: -100px; }
+        }
+
+        .glitch-btn:hover {
+            animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+
+        #game-canvas {
+            cursor: crosshair;
+            transition: all 0.3s ease;
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-blue); box-shadow: 0 0 5px var(--neon-blue); }
+    </style>
+</head>
+<body class="cyber-grid min-h-screen relative">
+<div class="scanline"></div>
+<!-- 顶部 HUD -->
+<header class="w-full h-16 glass-panel border-b border-cyan-900 flex items-center justify-between px-8 z-20">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 neon-border rounded flex items-center justify-center bg-black">
+<iconify-icon class="text-2xl neon-text-blue" icon="mdi:snake"></iconify-icon>
+</div>
+<div>
+<h1 class="font-orbitron text-xl font-bold tracking-widest neon-text-blue">NEON-SNAKE <span class="text-xs align-top opacity-70">v2.0</span></h1>
+<p class="text-[10px] uppercase tracking-tighter opacity-50">Neural Network Synapse Game</p>
+</div>
+</div>
+<div class="flex items-center gap-12 font-orbitron">
+<div class="text-center">
+<p class="text-[10px] text-gray-400 uppercase">System Time</p>
+<p class="text-sm neon-text-pink" id="current-time">2026-03-31 12:00:00</p>
+</div>
+<div class="text-center">
+<p class="text-[10px] text-gray-400 uppercase">Neural Status</p>
+<p class="text-sm text-green-400">ONLINE</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 hover:bg-cyan-900/30 transition-all rounded" onclick="toggleModal('settings-modal')">
+<iconify-icon class="text-xl text-cyan-400" icon="mdi:cog"></iconify-icon>
+</button>
+<button class="p-2 hover:bg-cyan-900/30 transition-all rounded" onclick="toggleModal('help-modal')">
+<iconify-icon class="text-xl text-cyan-400" icon="mdi:help-circle"></iconify-icon>
+</button>
+</div>
+</header>
+<main class="container mx-auto mt-6 grid grid-cols-12 gap-6 px-4 pb-12">
+<!-- 左侧：成就与任务 -->
+<aside class="col-span-3 space-y-6">
+<section class="glass-panel p-4 rounded-lg border-l-4 border-l-pink-600">
+<h2 class="font-orbitron text-sm mb-4 flex items-center gap-2">
+<iconify-icon class="text-pink-500" icon="mdi:target"></iconify-icon>
+                    今日终端指令 (任务)
+                </h2>
+<div class="space-y-4">
+<div class="bg-black/40 p-3 rounded border border-white/5">
+<div class="flex justify-between text-xs mb-1">
+<span>数据采集 (吞噬)</span>
+<span class="text-pink-500">24/50</span>
+</div>
+<div class="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
+<div class="bg-pink-500 h-full w-[48%] shadow-[0_0_8px_#ff00ff]"></div>
+</div>
+</div>
+<div class="bg-black/40 p-3 rounded border border-white/5 opacity-50">
+<div class="flex justify-between text-xs mb-1">
+<span>存活时间 (秒)</span>
+<span class="text-cyan-500">120/300</span>
+</div>
+<div class="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
+<div class="bg-cyan-500 h-full w-[40%] shadow-[0_0_8px_#00f3ff]"></div>
+</div>
+</div>
+<div class="bg-black/40 p-3 rounded border border-white/5">
+<div class="flex justify-between text-xs mb-1">
+<span>等级进化 (Level)</span>
+<span class="text-yellow-500">3/5</span>
+</div>
+<div class="w-full bg-gray-800 h-1 rounded-full overflow-hidden">
+<div class="bg-yellow-500 h-full w-[60%] shadow-[0_0_8px_#ffff00]"></div>
+</div>
+</div>
+</div>
+</section>
+<section class="glass-panel p-4 rounded-lg border-l-4 border-l-cyan-600">
+<h2 class="font-orbitron text-sm mb-4 flex items-center gap-2">
+<iconify-icon class="text-cyan-500" icon="mdi:trophy"></iconify-icon>
+                    系统成就
+                </h2>
+<div class="grid grid-cols-4 gap-2">
+<div class="aspect-square bg-cyan-900/20 border border-cyan-500/50 flex items-center justify-center rounded cursor-help" title="初生牛犊">
+<iconify-icon class="text-cyan-400" icon="mdi:baby-face"></iconify-icon>
+</div>
+<div class="aspect-square bg-cyan-900/20 border border-cyan-500/50 flex items-center justify-center rounded cursor-help" title="光速穿梭">
+<iconify-icon class="text-cyan-400" icon="mdi:lightning-bolt"></iconify-icon>
+</div>
+<div class="aspect-square bg-cyan-900/20 border border-cyan-500/50 flex items-center justify-center rounded cursor-help" title="贪婪之蛇">
+<iconify-icon class="text-cyan-400" icon="mdi:piggy-bank"></iconify-icon>
+</div>
+<div class="aspect-square bg-gray-900/50 border border-white/5 flex items-center justify-center rounded opacity-30" title="永不言败">
+<iconify-icon class="text-white" icon="mdi:shield-refresh"></iconify-icon>
+</div>
+<div class="aspect-square bg-gray-900/50 border border-white/5 flex items-center justify-center rounded opacity-30" title="数据核心">
+<iconify-icon class="text-white" icon="mdi:database"></iconify-icon>
+</div>
+<div class="aspect-square bg-gray-900/50 border border-white/5 flex items-center justify-center rounded opacity-30" title="赛博宗师">
+<iconify-icon class="text-white" icon="mdi:crown"></iconify-icon>
+</div>
+</div>
+</section>
+</aside>
+<!-- 中间：游戏区域 -->
+<div class="col-span-6 flex flex-col items-center">
+<!-- 计分条 -->
+<div class="w-full flex justify-between px-4 py-2 glass-panel rounded-t-xl border-b-0">
+<div class="flex gap-8">
+<div>
+<span class="text-[10px] text-cyan-400 block uppercase">Score</span>
+<span class="font-orbitron text-2xl neon-text-blue" id="score-display">0000</span>
+</div>
+<div>
+<span class="text-[10px] text-pink-400 block uppercase">Level</span>
+<span class="font-orbitron text-2xl neon-text-pink" id="level-display">01</span>
+</div>
+</div>
+<div class="text-right">
+<span class="text-[10px] text-yellow-400 block uppercase">High Score</span>
+<span class="font-orbitron text-2xl text-yellow-400" id="high-score-display">0000</span>
+</div>
+</div>
+<!-- 画布 -->
+<div class="relative group">
+<canvas class="neon-border bg-black/90 rounded-b-xl" height="600" id="game-canvas" width="600"></canvas>
+<!-- 游戏开始/结束覆盖层 -->
+<div class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center rounded-b-xl transition-all" id="game-overlay">
+<div class="text-center" id="start-screen">
+<h3 class="font-orbitron text-4xl neon-text-blue mb-2">READY PLAYER ONE</h3>
+<p class="text-gray-400 mb-8 tracking-widest">PRESS SPACE TO INITIALIZE</p>
+<button class="glitch-btn px-8 py-3 bg-cyan-600 hover:bg-cyan-500 text-black font-bold font-orbitron rounded transform skew-x-[-12deg] transition-all" onclick="startGame()">
+                            START_SESSION
+                        </button>
+</div>
+<div class="hidden text-center" id="gameover-screen">
+<h3 class="font-orbitron text-5xl text-red-600 mb-2 font-bold italic shadow-red-500 drop-shadow-lg">CONNECTION LOST</h3>
+<p class="text-gray-400 mb-2">SCORE: <span class="text-white" id="final-score">0</span></p>
+<p class="text-xs text-red-400 mb-8 uppercase tracking-widest">Memory segmentation fault at 0x4f22...</p>
+<button class="glitch-btn px-8 py-3 border-2 border-cyan-500 text-cyan-500 font-bold font-orbitron rounded hover:bg-cyan-500 hover:text-black transition-all" onclick="startGame()">
+                            REBOOT_SYSTEM
+                        </button>
+</div>
+</div>
+</div>
+<!-- 控制提示 -->
+<div class="mt-4 flex gap-6 text-[10px] uppercase tracking-widest text-gray-500">
+<div class="flex items-center gap-2"><kbd class="px-2 py-1 bg-white/5 border border-white/20 rounded">SPACE</kbd> PAUSE / START</div>
+<div class="flex items-center gap-2"><kbd class="px-2 py-1 bg-white/5 border border-white/20 rounded">WASD</kbd> MOVE CONTROL</div>
+<div class="flex items-center gap-2"><kbd class="px-2 py-1 bg-white/5 border border-white/20 rounded">R</kbd> RESET SKIN</div>
+</div>
+</div>
+<!-- 右侧：排行榜与皮肤 -->
+<aside class="col-span-3 space-y-6">
+<section class="glass-panel p-4 rounded-lg border-r-4 border-r-yellow-600">
+<h2 class="font-orbitron text-sm mb-4 flex items-center gap-2">
+<iconify-icon class="text-yellow-500" icon="mdi:format-list-numbered"></iconify-icon>
+                    全球神经网络排名
+                </h2>
+<div class="space-y-3" id="leaderboard">
+<!-- 模拟数据 -->
+<div class="flex items-center justify-between text-xs p-2 bg-white/5 rounded border border-white/5">
+<div class="flex items-center gap-2">
+<span class="w-4 text-yellow-500 font-bold">1.</span>
+<span class="text-white">Cyber_Ghost</span>
+</div>
+<span class="font-orbitron text-yellow-500">24,850</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 bg-white/5 rounded border border-white/5">
+<div class="flex items-center gap-2">
+<span class="w-4 text-gray-400 font-bold">2.</span>
+<span class="text-white">Neon_Reaper</span>
+</div>
+<span class="font-orbitron">19,200</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 bg-white/5 rounded border border-white/5">
+<div class="flex items-center gap-2">
+<span class="w-4 text-orange-400 font-bold">3.</span>
+<span class="text-white">Zero_Day</span>
+</div>
+<span class="font-orbitron">15,440</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 bg-white/5 rounded border border-white/5 opacity-80">
+<div class="flex items-center gap-2">
+<span class="w-4 text-gray-500">4.</span>
+<span class="text-white">Bit_Cruncher</span>
+</div>
+<span class="font-orbitron">12,100</span>
+</div>
+<div class="flex items-center justify-between text-xs p-2 bg-white/5 rounded border border-white/5 opacity-80">
+<div class="flex items-center gap-2">
+<span class="w-4 text-gray-500">5.</span>
+<span class="text-white">Synth_Wave</span>
+</div>
+<span class="font-orbitron">9,850</span>
+</div>
+</div>
+</section>
+<section class="glass-panel p-4 rounded-lg">
+<h2 class="font-orbitron text-sm mb-4 flex items-center gap-2">
+<iconify-icon class="text-purple-500" icon="mdi:palette"></iconify-icon>
+                    个性化换肤 (SKINS)
+                </h2>
+<div class="grid grid-cols-2 gap-3">
+<button class="skin-btn p-2 border border-cyan-500/30 rounded bg-cyan-900/10 flex flex-col items-center gap-1 hover:border-cyan-400 transition-all" onclick="changeSkin('#00f3ff', this)">
+<div class="w-full h-2 bg-[#00f3ff] shadow-[0_0_8px_#00f3ff]"></div>
+<span class="text-[10px] uppercase">Cyber Cyan</span>
+</button>
+<button class="skin-btn p-2 border border-pink-500/30 rounded bg-pink-900/10 flex flex-col items-center gap-1 hover:border-pink-400 transition-all" onclick="changeSkin('#ff00ff', this)">
+<div class="w-full h-2 bg-[#ff00ff] shadow-[0_0_8px_#ff00ff]"></div>
+<span class="text-[10px] uppercase">Lust Pink</span>
+</button>
+<button class="skin-btn p-2 border border-green-500/30 rounded bg-green-900/10 flex flex-col items-center gap-1 hover:border-green-400 transition-all" onclick="changeSkin('#39ff14', this)">
+<div class="w-full h-2 bg-[#39ff14] shadow-[0_0_8px_#39ff14]"></div>
+<span class="text-[10px] uppercase">Toxic Lime</span>
+</button>
+<button class="skin-btn p-2 border border-orange-500/30 rounded bg-orange-900/10 flex flex-col items-center gap-1 hover:border-orange-400 transition-all" onclick="changeSkin('#ffae00', this)">
+<div class="w-full h-2 bg-[#ffae00] shadow-[0_0_8px_#ffae00]"></div>
+<span class="text-[10px] uppercase">Amber Alert</span>
+</button>
+</div>
+<div class="mt-4 pt-4 border-t border-white/5">
+<p class="text-[10px] uppercase text-gray-500 mb-2">背景主题</p>
+<div class="flex gap-2">
+<div class="w-6 h-6 border border-cyan-500 rounded cursor-pointer bg-black flex items-center justify-center" onclick="changeTheme('grid')">
+<iconify-icon class="text-xs text-cyan-400" icon="mdi:grid"></iconify-icon>
+</div>
+<div class="w-6 h-6 border border-white/20 rounded cursor-pointer bg-black" onclick="changeTheme('empty')"></div>
+<div class="w-6 h-6 border border-white/20 rounded cursor-pointer bg-gradient-to-br from-gray-800 to-black" onclick="changeTheme('vignette')"></div>
+</div>
+</div>
+</section>
+</aside>
+</main>
+<!-- 弹窗：设置 -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md hidden" id="settings-modal">
+<div class="glass-panel w-[400px] p-8 rounded-2xl border-2 border-cyan-500 shadow-[0_0_30px_rgba(0,243,255,0.3)]">
+<h2 class="font-orbitron text-2xl neon-text-blue mb-6">SYSTEM_CONFIG</h2>
+<div class="space-y-6">
+<div>
+<label class="text-xs uppercase text-gray-400 mb-2 block">Neural Speed (难易度)</label>
+<input class="w-full h-1 bg-gray-800 rounded-lg appearance-none cursor-pointer accent-cyan-500" id="speed-range" max="5" min="1" type="range" value="2"/>
+<div class="flex justify-between text-[10px] mt-1 text-gray-500">
+<span>SLOW</span>
+<span>NORMAL</span>
+<span>INSANE</span>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm uppercase tracking-widest">Audio Interface</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="sound-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cyan-600"></div>
+</label>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-sm uppercase tracking-widest">Border Collision</span>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" id="collision-toggle" type="checkbox"/>
+<div class="w-11 h-6 bg-gray-700 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-pink-600"></div>
+</label>
+</div>
+</div>
+<button class="w-full mt-8 py-3 bg-cyan-600 text-black font-bold font-orbitron rounded hover:bg-cyan-400 transition-all" onclick="toggleModal('settings-modal')">
+                APPLY_CHANGES
+            </button>
+</div>
+</div>
+<!-- 弹窗：说明 -->
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md hidden" id="help-modal">
+<div class="glass-panel w-[500px] p-8 rounded-2xl border-2 border-pink-500">
+<h2 class="font-orbitron text-2xl neon-text-pink mb-6">OPERATIONAL_GUIDE</h2>
+<div class="space-y-4 text-sm text-gray-300 leading-relaxed">
+<p>1. <span class="text-pink-400">目标:</span> 操纵神经链（蛇）在虚拟矩阵中吞噬数据包（食物），增加序列长度并提升系统同步率（得分）。</p>
+<p>2. <span class="text-pink-400">控制:</span> 使用键盘 <span class="text-white bg-white/10 px-1">W/A/S/D</span> 或方向键改变移动方向。</p>
+<p>3. <span class="text-pink-400">限制:</span> 禁止发生自我碰撞。如果启用了“边缘碰撞”，触碰边界将导致系统崩溃。</p>
+<p>4. <span class="text-pink-400">等级:</span> 每收集10个数据包，系统将自动升级。升级后移动速度将永久提升 15%。</p>
+</div>
+<button class="w-full mt-8 py-3 border-2 border-pink-500 text-pink-500 font-bold font-orbitron rounded hover:bg-pink-500 hover:text-black transition-all" onclick="toggleModal('help-modal')">
+                ACKNOWLEDGED
+            </button>
+</div>
+</div>
+<footer class="text-center py-6 text-[10px] text-gray-600 uppercase tracking-[0.3em]">
+        © 2026 NEURAL DYNAMICS CORP. ALL RIGHTS RESERVED. // DATA ENCRYPTED WITH AES-512
+    </footer>
+<script>
+        // 游戏核心逻辑
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score-display');
+        const levelEl = document.getElementById('level-display');
+        const highScoreEl = document.getElementById('high-score-display');
+        const overlay = document.getElementById('game-overlay');
+        const startScreen = document.getElementById('start-screen');
+        const gameoverScreen = document.getElementById('gameover-screen');
+        const finalScoreEl = document.getElementById('final-score');
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        let snake = [{ x: 10, y: 10 }];
+        let food = { x: 15, y: 15 };
+        let dx = 0;
+        let dy = 0;
+        let nextDx = 0;
+        let nextDy = 0;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('neonSnakeHighScore'), 10) || 0;
+        let level = 1;
+        let gameLoop = null;
+        let gameActive = false;
+        let snakeColor = '#00f3ff';
+        let baseSpeed = 150;
+
+        highScoreEl.innerText = String(highScore).padStart(4, '0');
+
+        function startGame() {
+            snake = [{ x: 10, y: 10 }, { x: 10, y: 11 }, { x: 10, y: 12 }];
+            score = 0;
+            level = 1;
+            nextDx = 0;
+            nextDy = -1;
+            scoreEl.innerText = "0000";
+            levelEl.innerText = "01";
+            gameActive = true;
+            overlay.classList.add('hidden');
+            startScreen.classList.add('hidden');
+            gameoverScreen.classList.add('hidden');
+            
+            if (gameLoop) clearInterval(gameLoop);
+            runGame();
+        }
+
+        function runGame() {
+            const speedMultiplier = document.getElementById('speed-range').value;
+            const currentSpeed = (baseSpeed - (speedMultiplier * 20)) - (level * 5);
+            
+            gameLoop = setInterval(() => {
+                update();
+                draw();
+            }, Math.max(currentSpeed, 50));
+        }
+
+        function update() {
+            dx = nextDx;
+            dy = nextDy;
+
+            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+            // 碰撞检测 - 墙壁
+            const collisionOn = document.getElementById('collision-toggle').checked;
+            if (collisionOn) {
+                if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                    return gameOver();
+                }
+            } else {
+                if (head.x < 0) head.x = tileCount - 1;
+                if (head.x >= tileCount) head.x = 0;
+                if (head.y < 0) head.y = tileCount - 1;
+                if (head.y >= tileCount) head.y = 0;
+            }
+
+            // 碰撞检测 - 自己
+            for (let i = 0; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    return gameOver();
+                }
+            }
+
+            snake.unshift(head);
+
+            // 吃食物
+            if (head.x === food.x && head.y === food.y) {
+                score += 10 * level;
+                scoreEl.innerText = String(score).padStart(4, '0');
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.innerText = String(highScore).padStart(4, '0');
+                    localStorage.setItem('neonSnakeHighScore', highScore);
+                }
+                
+                // 升级逻辑
+                if (snake.length % 10 === 0) {
+                    level++;
+                    levelEl.innerText = String(level).padStart(2, '0');
+                    clearInterval(gameLoop);
+                    runGame();
+                }
+                
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function draw() {
+            // 清除画布
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.4)'; // 拖尾效果
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 画网格 (可选)
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.05)';
+            ctx.lineWidth = 1;
+            for(let i=0; i<tileCount; i++) {
+                ctx.beginPath(); ctx.moveTo(i*gridSize, 0); ctx.lineTo(i*gridSize, canvas.height); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(0, i*gridSize); ctx.lineTo(canvas.width, i*gridSize); ctx.stroke();
+            }
+
+            // 画蛇
+            snake.forEach((part, index) => {
+                const alpha = 1 - (index / snake.length) * 0.6;
+                ctx.shadowBlur = index === 0 ? 15 : 5;
+                ctx.shadowColor = snakeColor;
+                ctx.fillStyle = snakeColor;
+                ctx.globalAlpha = alpha;
+                
+                // 蛇头稍微大一点或不同形状
+                if (index === 0) {
+                    ctx.fillRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2);
+                    // 眼睛
+                    ctx.fillStyle = '#fff';
+                    ctx.shadowBlur = 0;
+                    const eyeSize = 2;
+                    if (dx === 1) { // 向右
+                        ctx.fillRect(part.x * gridSize + 14, part.y * gridSize + 4, eyeSize, eyeSize);
+                        ctx.fillRect(part.x * gridSize + 14, part.y * gridSize + 12, eyeSize, eyeSize);
+                    } else if (dx === -1) {
+                        ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 4, eyeSize, eyeSize);
+                        ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 12, eyeSize, eyeSize);
+                    } else if (dy === -1) { // 向上
+                        ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 4, eyeSize, eyeSize);
+                        ctx.fillRect(part.x * gridSize + 12, part.y * gridSize + 4, eyeSize, eyeSize);
+                    } else {
+                        ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 14, eyeSize, eyeSize);
+                        ctx.fillRect(part.x * gridSize + 12, part.y * gridSize + 14, eyeSize, eyeSize);
+                    }
+                } else {
+                    ctx.fillRect(part.x * gridSize + 2, part.y * gridSize + 2, gridSize - 4, gridSize - 4);
+                }
+            });
+
+            // 画食物
+            const time = Date.now() * 0.005;
+            const pulse = Math.sin(time) * 5 + 10;
+            ctx.globalAlpha = 1;
+            ctx.shadowBlur = pulse;
+            ctx.shadowColor = '#ff00ff';
+            ctx.fillStyle = '#ff00ff';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // 食物外圈
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+        }
+
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+            // 确保食物不在蛇身上
+            for(let part of snake) {
+                if(part.x === food.x && part.y === food.y) return spawnFood();
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(gameLoop);
+            finalScoreEl.innerText = score;
+            overlay.classList.remove('hidden');
+            gameoverScreen.classList.remove('hidden');
+            startScreen.classList.add('hidden');
+            
+            // 震动效果
+            canvas.style.transform = 'translate(5px, 5px)';
+            setTimeout(() => canvas.style.transform = 'translate(-5px, -5px)', 50);
+            setTimeout(() => canvas.style.transform = 'translate(0, 0)', 100);
+        }
+
+        // 输入处理
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space') {
+                if (!gameActive) startGame();
+                else {
+                    // 暂停功能切换
+                    if(gameLoop) {
+                        clearInterval(gameLoop);
+                        gameLoop = null;
+                    } else {
+                        runGame();
+                    }
+                }
+            }
+
+            const key = e.key.toLowerCase();
+            if ((key === 'w' || e.key === 'ArrowUp') && dy === 0) { nextDx = 0; nextDy = -1; }
+            if ((key === 's' || e.key === 'ArrowDown') && dy === 0) { nextDx = 0; nextDy = 1; }
+            if ((key === 'a' || e.key === 'ArrowLeft') && dx === 0) { nextDx = -1; nextDy = 0; }
+            if ((key === 'd' || e.key === 'ArrowRight') && dx === 0) { nextDx = 1; nextDy = 0; }
+            
+            if (key === 'r') { snakeColor = '#00f3ff'; }
+        });
+
+        // UI 辅助函数
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.toggle('hidden');
+        }
+
+        function changeSkin(color, el) {
+            snakeColor = color;
+            const btns = document.querySelectorAll('.skin-btn');
+            btns.forEach(b => b.classList.remove('border-white'));
+            if (el) el.classList.add('border-white');
+        }
+
+        function changeTheme(type) {
+            const body = document.body;
+            body.className = 'min-h-screen relative';
+            if (type === 'grid') body.classList.add('cyber-grid');
+            if (type === 'vignette') body.style.background = 'radial-gradient(circle, #1a1a1a 0%, #050505 100%)';
+            else body.style.background = '';
+        }
+
+        // 更新时间
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('current-time').innerText = now.toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-');
+        }, 1000);
+
+        // 初始化绘制
+        draw();
+    </script>
+</body>
+</html>

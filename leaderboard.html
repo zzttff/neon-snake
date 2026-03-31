@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="description" content="NEON-SNAKE 2026 全球排行榜与数据可视化。"/>
+<meta name="theme-color" content="#020205"/>
+<title>数据中心 | Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+        body { background: #020205; color: #fff; font-family: 'Rajdhani', sans-serif; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .glass-panel { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .neon-text-blue { color: #00f3ff; text-shadow: 0 0 10px #00f3ff; }
+    </style>
+</head>
+<body>
+<nav class="h-20 glass-panel flex items-center justify-between px-12 fixed top-0 w-full z-50">
+<a class="flex items-center gap-3" href="index.html">
+<iconify-icon class="text-3xl neon-text-blue" icon="mdi:snake"></iconify-icon>
+<span class="font-orbitron text-2xl font-black">NEON-SNAKE <span class="text-pink-500">2026</span></span>
+</a>
+<div class="flex gap-10 font-orbitron text-sm uppercase">
+<a href="index.html">Home</a>
+<a href="play.html">Play</a>
+<a class="text-cyan-400" href="leaderboard.html">Leaderboard</a>
+<a href="about.html">About</a>
+</div>
+</nav>
+<main class="pt-32 pb-20 container mx-auto px-6">
+<div class="text-center mb-16">
+<h1 class="font-orbitron text-5xl font-black neon-text-blue italic uppercase">World Records</h1>
+<p class="text-gray-500 tracking-[0.3em] mt-4">实时神经连接排行榜 - 2026.03.31</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<!-- 排行榜列表 -->
+<div class="lg:col-span-1 space-y-4">
+<div class="glass-panel p-6 rounded-xl border-l-4 border-cyan-500">
+<h3 class="font-orbitron text-lg mb-6 flex justify-between">TOP_SYNAPSES <span class="text-cyan-400">API_LIVE</span></h3>
+<div class="space-y-4">
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5">
+<div class="flex items-center gap-4"><span class="text-yellow-500 font-bold">01</span><span>Cyber_Ghost</span></div>
+<span class="font-orbitron text-cyan-400">24,590</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5">
+<div class="flex items-center gap-4"><span class="text-gray-400 font-bold">02</span><span>Neon_Reaper</span></div>
+<span class="font-orbitron text-cyan-400">21,200</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5">
+<div class="flex items-center gap-4"><span class="text-orange-500 font-bold">03</span><span>Zero_Day</span></div>
+<span class="font-orbitron text-cyan-400">18,440</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5 opacity-60">
+<div class="flex items-center gap-4"><span class="text-gray-600 font-bold">04</span><span>Bit_Cruncher</span></div>
+<span class="font-orbitron text-cyan-400">15,100</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 图表 -->
+<div class="lg:col-span-2 space-y-8">
+<div class="glass-panel p-8 rounded-xl h-[400px]" id="lineChart"></div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+<div class="glass-panel p-8 rounded-xl h-[300px]" id="pieChart"></div>
+<div class="glass-panel p-8 rounded-xl h-[300px] flex flex-col justify-center text-center">
+<h4 class="font-orbitron text-xs text-gray-500 mb-4 uppercase">Your Best Sync</h4>
+<p class="font-orbitron text-6xl font-bold text-pink-500">8,420</p>
+<p class="text-xs text-gray-400 mt-4 uppercase tracking-widest">Global Rank: #1,245</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        window.onload = function() {
+            const line = echarts.init(document.getElementById('lineChart'));
+            const pie = echarts.init(document.getElementById('pieChart'));
+
+            line.setOption({
+                title: { text: '全球最高分趋势 (24H)', textStyle: { color: '#00f3ff', fontFamily: 'Orbitron' } },
+                xAxis: { type: 'category', data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'], axisLabel: {color: '#666'} },
+                yAxis: { type: 'value', axisLabel: {color: '#666'}, splitLine: {lineStyle: {color: 'rgba(255,255,255,0.05)'}} },
+                series: [{ data: [12000, 15000, 14000, 22000, 19000, 24590], type: 'line', smooth: true, itemStyle: {color: '#00f3ff'} }]
+            });
+
+            pie.setOption({
+                title: { text: '玩家区域分布', textStyle: { color: '#ff00ff', fontFamily: 'Orbitron' }, left: 'center' },
+                series: [{
+                    type: 'pie', radius: '50%',
+                    data: [
+                        {value: 40, name: '亚洲区', itemStyle: {color: '#00f3ff'}},
+                        {value: 25, name: '欧洲区', itemStyle: {color: '#ff00ff'}},
+                        {value: 20, name: '北美区', itemStyle: {color: '#bc13fe'}},
+                        {value: 15, name: '其他', itemStyle: {color: '#333'}}
+                    ],
+                    label: {color: '#aaa'}
+                }]
+            });
+
+            window.addEventListener('resize', () => {
+                line.resize();
+                pie.resize();
+            });
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="description" content="NEON-SNAKE 在线游戏终端 — WASD / 方向键控制。"/>
+<meta name="theme-color" content="#020205"/>
+<title>NEON-SNAKE | 游戏终端</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+        body { background: #020205; color: #fff; font-family: 'Rajdhani', sans-serif; overflow: hidden; }
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+        .neon-border { border: 1px solid #00f3ff; box-shadow: 0 0 15px rgba(0, 243, 255, 0.3); }
+        .glass-panel { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(10px); }
+        #game-canvas { background: #000; display: block; margin: 0 auto; }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+<!-- 顶部 HUD -->
+<header class="h-16 border-b border-white/10 flex items-center justify-between px-8 bg-black">
+<a class="flex items-center gap-2" href="index.html">
+<iconify-icon class="text-xl text-cyan-400" icon="mdi:arrow-left"></iconify-icon>
+<span class="font-orbitron text-sm">BACK_TO_HOME</span>
+</a>
+<div class="flex gap-12 font-orbitron">
+<div class="text-center"><p class="text-[10px] text-gray-500">SCORE</p><p class="text-cyan-400" id="score">0000</p></div>
+<div class="text-center"><p class="text-[10px] text-gray-500">LEVEL</p><p class="text-pink-500" id="level">01</p></div>
+<div class="text-center"><p class="text-[10px] text-gray-500">HIGH_SCORE</p><p class="text-white" id="highScore">0000</p></div>
+</div>
+<div class="text-xs text-gray-500">SYNC_STATUS: <span class="text-green-500">STABLE</span></div>
+</header>
+<main class="flex-1 relative flex items-center justify-center bg-[radial-gradient(circle_at_50%_50%,#0a0a1a_0%,#020205_100%)]">
+<!-- 侧边任务 -->
+<div class="absolute left-8 top-12 w-64 space-y-4">
+<div class="glass-panel p-4 border-l-2 border-cyan-500">
+<h3 class="font-orbitron text-xs text-cyan-400 mb-3">CURRENT_MISSIONS</h3>
+<div class="space-y-3">
+<div class="text-[10px]"><p class="mb-1">EAT 50 DATA BITS [22/50]</p><div class="h-1 bg-gray-800"><div class="h-full bg-cyan-500 w-[44%]"></div></div></div>
+<div class="text-[10px] opacity-50"><p class="mb-1">SURVIVE 300 SEC [105/300]</p><div class="h-1 bg-gray-800"><div class="h-full bg-pink-500 w-[35%]"></div></div></div>
+</div>
+</div>
+</div>
+<!-- 侧边换肤 -->
+<div class="absolute right-8 top-12 w-64 space-y-4">
+<div class="glass-panel p-4 border-r-2 border-pink-500">
+<h3 class="font-orbitron text-xs text-pink-500 mb-3">SKIN_LAB</h3>
+<div class="grid grid-cols-2 gap-2">
+<button class="h-8 bg-cyan-900/20 border border-cyan-500/50 hover:bg-cyan-500 hover:text-black text-[10px] font-bold transition-all" onclick="changeSnakeColor('#00f3ff')">CYBER_CYAN</button>
+<button class="h-8 bg-pink-900/20 border border-pink-500/50 hover:bg-pink-500 hover:text-black text-[10px] font-bold transition-all" onclick="changeSnakeColor('#ff00ff')">NEON_PINK</button>
+<button class="h-8 bg-green-900/20 border border-green-500/50 hover:bg-green-500 hover:text-black text-[10px] font-bold transition-all" onclick="changeSnakeColor('#39ff14')">TOXIC_LIME</button>
+<button class="h-8 bg-orange-900/20 border border-orange-500/50 hover:bg-orange-500 hover:text-black text-[10px] font-bold transition-all" onclick="changeSnakeColor('#ffae00')">AMBER_GRID</button>
+</div>
+</div>
+</div>
+<!-- 游戏区域 -->
+<div class="relative">
+<canvas class="neon-border" height="600" id="game-canvas" width="600"></canvas>
+<div class="absolute inset-0 bg-black/90 flex flex-col items-center justify-center z-10" id="overlay">
+<h2 class="font-orbitron text-4xl neon-text-blue mb-8 uppercase tracking-widest" id="msg">Neural Link Ready</h2>
+<button class="bg-cyan-500 text-black px-12 py-4 font-orbitron font-black text-xl hover:bg-white transition-all" onclick="startGame()">INITIALIZE_GAME</button>
+</div>
+</div>
+</main>
+<script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
+        const highScoreEl = document.getElementById('highScore');
+        const overlay = document.getElementById('overlay');
+        const msg = document.getElementById('msg');
+
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let dx = 0; let dy = 0;
+        let score = 0; let level = 1;
+        let snakeColor = '#00f3ff';
+        let gameLoop = null;
+        let active = false;
+        let highScore = parseInt(localStorage.getItem('neonSnakeHighScore'), 10) || 0;
+        highScoreEl.innerText = String(highScore).padStart(4, '0');
+
+        function startGame() {
+            snake = [{x: 10, y: 10}, {x: 10, y: 11}, {x: 10, y: 12}];
+            dx = 0; dy = -1;
+            score = 0; level = 1;
+            scoreEl.innerText = "0000";
+            levelEl.innerText = "01";
+            overlay.classList.add('hidden');
+            active = true;
+            spawnFood();
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(update, 150 - (level * 10));
+        }
+
+        function update() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+            if (head.x < 0 || head.x >= 30 || head.y < 0 || head.y >= 30) return gameOver();
+            for (let s of snake) if (s.x === head.x && s.y === head.y) return gameOver();
+            
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreEl.innerText = String(score).padStart(4, '0');
+                if (score % 50 === 0) { level++; levelEl.innerText = String(level).padStart(2, '0'); clearInterval(gameLoop); gameLoop = setInterval(update, Math.max(50, 150 - (level * 10))); }
+                spawnFood();
+            } else { snake.pop(); }
+            draw();
+        }
+
+        function draw() {
+            ctx.fillStyle = '#000'; ctx.fillRect(0,0,600,600);
+            snake.forEach((s, i) => {
+                ctx.fillStyle = snakeColor;
+                ctx.globalAlpha = 1 - (i / snake.length) * 0.6;
+                ctx.shadowBlur = i === 0 ? 15 : 2; ctx.shadowColor = snakeColor;
+                ctx.fillRect(s.x * 20 + 1, s.y * 20 + 1, 18, 18);
+            });
+            ctx.fillStyle = '#ff00ff'; ctx.shadowBlur = 10;
+            ctx.beginPath(); ctx.arc(food.x*20+10, food.y*20+10, 6, 0, Math.PI*2); ctx.fill();
+        }
+
+        function spawnFood() {
+            let tries = 0;
+            do {
+                food = {x: Math.floor(Math.random() * 30), y: Math.floor(Math.random() * 30)};
+                tries++;
+            } while (snake.some(s => s.x === food.x && s.y === food.y) && tries < 200);
+        }
+
+        function gameOver() {
+            active = false; clearInterval(gameLoop);
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('neonSnakeHighScore', String(highScore));
+                highScoreEl.innerText = String(highScore).padStart(4, '0');
+            }
+            msg.innerText = "Connection Lost";
+            overlay.classList.remove('hidden');
+        }
+
+        function changeSnakeColor(c) { snakeColor = c; }
+
+        window.addEventListener('keydown', e => {
+            if (!active) return;
+            if ((e.key==='w'||e.key==='ArrowUp') && dy===0) {dx=0; dy=-1;}
+            if ((e.key==='s'||e.key==='ArrowDown') && dy===0) {dx=0; dy=1;}
+            if ((e.key==='a'||e.key==='ArrowLeft') && dx===0) {dx=-1; dy=0;}
+            if ((e.key==='d'||e.key==='ArrowRight') && dx===0) {dx=1; dy=0;}
+        });
+        draw();
+    </script>
+</body>
+</html>

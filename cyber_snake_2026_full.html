@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta name="description" content="NEON-SNAKE 2026 单页完整体验：游戏、图表、时间线与 FAQ。"/>
+<meta name="theme-color" content="#020205"/>
+<title>NEON-SNAKE 2026 | 赛博神经元游戏终端</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;500;900&family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<style>
+        :root {
+            --neon-blue: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #bc13fe;
+            --neon-green: #39ff14;
+            --bg-dark: #020205;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: #e0e0e0;
+            font-family: 'Rajdhani', 'Noto Sans SC', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        .font-orbitron { font-family: 'Orbitron', sans-serif; }
+
+        /* 赛博网格背景 */
+        .cyber-bg {
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(188, 19, 254, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+        }
+
+        .neon-text-blue {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px var(--neon-blue), 0 0 15px var(--neon-blue);
+        }
+
+        .neon-card {
+            background: rgba(10, 10, 15, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .neon-card:hover {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.15);
+        }
+
+        /* 动画扫描线 */
+        .scan-line {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: rgba(0, 243, 255, 0.1);
+            opacity: 0.3;
+            z-index: 100;
+            pointer-events: none;
+            animation: scanning 6s linear infinite;
+        }
+
+        @keyframes scanning {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+
+        .glitch-hover:hover {
+            animation: glitch 0.2s ease-in-out infinite;
+        }
+
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            33% { transform: translate(-2px, 1px); }
+            66% { transform: translate(2px, -1px); }
+            100% { transform: translate(0); }
+        }
+
+        /* 隐藏滚动条但保留功能 */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #020205; }
+        ::-webkit-scrollbar-thumb { background: var(--neon-purple); border-radius: 10px; }
+
+        .btn-cyber {
+            position: relative;
+            overflow: hidden;
+            background: var(--neon-blue);
+            color: #000;
+            font-weight: bold;
+            transition: all 0.3s;
+            clip-path: polygon(10% 0, 100% 0, 100% 70%, 90% 100%, 0 100%, 0 30%);
+        }
+
+        .btn-cyber:hover {
+            background: #fff;
+            box-shadow: 0 0 20px #fff;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="cyber-bg min-h-screen">
+<div class="scan-line"></div>
+<!-- 1. 导航栏 -->
+<nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/5 h-20 flex items-center px-12 justify-between">
+<div class="flex items-center gap-4">
+<div class="w-12 h-12 border-2 border-cyan-400 flex items-center justify-center rounded-sm rotate-45 group">
+<iconify-icon class="text-3xl text-cyan-400 -rotate-45 group-hover:scale-125 transition-transform" icon="mdi:snake"></iconify-icon>
+</div>
+<div class="ml-2">
+<h1 class="font-orbitron text-2xl font-black tracking-tighter neon-text-blue">NEON-SNAKE <span class="text-pink-500">2026</span></h1>
+<p class="text-[10px] uppercase tracking-widest text-gray-500">Neural Network Virtualization</p>
+</div>
+</div>
+<div class="hidden md:flex gap-10 font-orbitron text-sm uppercase tracking-widest text-gray-400">
+<a class="hover:text-cyan-400 transition-colors" href="#hero">Home</a>
+<a class="hover:text-cyan-400 transition-colors" href="#terminal">Terminal</a>
+<a class="hover:text-cyan-400 transition-colors" href="#stats">Realtime Stats</a>
+<a class="hover:text-cyan-400 transition-colors" href="#lore">Lore</a>
+<a class="hover:text-cyan-400 transition-colors" href="#faq">Help</a>
+</div>
+<div>
+<button class="btn-cyber px-8 py-2 font-orbitron text-sm">LOGIN_ID</button>
+</div>
+</nav>
+<!-- 2. Hero Section -->
+<section class="min-h-screen pt-32 flex flex-col items-center justify-center text-center px-4" id="hero">
+<div class="relative">
+<h2 class="font-orbitron text-7xl md:text-9xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white to-gray-700 leading-tight">SYNERGY</h2>
+<div class="absolute -top-6 -right-12 px-4 py-1 bg-pink-600 text-white text-xs font-bold skew-x-[-15deg] animate-pulse">MARCH 31, 2026</div>
+</div>
+<p class="max-w-2xl mt-8 text-lg text-gray-400 font-light tracking-widest leading-relaxed">
+            欢迎来到下一代神经元同步实验。连接你的意识，操纵光束在数据流中穿梭。这不只是游戏，这是人类进化史上的代码奇迹。
+        </p>
+<div class="mt-12 flex gap-6">
+<a class="btn-cyber px-12 py-4 text-xl" href="#terminal">INITIALIZE_GAME</a>
+<button class="px-12 py-4 border-2 border-white/20 hover:border-white transition-all font-orbitron tracking-widest">VIEW_TRAILER</button>
+</div>
+<div class="mt-24 animate-bounce opacity-30">
+<iconify-icon class="text-4xl" icon="mdi:chevron-down"></iconify-icon>
+</div>
+</section>
+<!-- 3. 数据指标概览 (New Section) -->
+<section class="py-20 bg-black/50 border-y border-white/5">
+<div class="container mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-12">
+<div class="text-center">
+<p class="text-cyan-400 font-orbitron text-4xl font-bold">4.2M+</p>
+<p class="text-xs uppercase tracking-widest text-gray-500 mt-2">在线连接者</p>
+</div>
+<div class="text-center">
+<p class="text-pink-500 font-orbitron text-4xl font-bold">128 PB</p>
+<p class="text-xs uppercase tracking-widest text-gray-500 mt-2">已吞噬数据量</p>
+</div>
+<div class="text-center">
+<p class="text-green-400 font-orbitron text-4xl font-bold">99.9%</p>
+<p class="text-xs uppercase tracking-widest text-gray-500 mt-2">系统同步率</p>
+</div>
+<div class="text-center">
+<p class="text-purple-500 font-orbitron text-4xl font-bold">0.03ms</p>
+<p class="text-xs uppercase tracking-widest text-gray-500 mt-2">平均响应延迟</p>
+</div>
+</div>
+</section>
+<!-- 4. 游戏主终端 (The Game Section) -->
+<section class="py-24 container mx-auto px-4" id="terminal">
+<div class="flex flex-col lg:flex-row gap-8 items-start">
+<!-- 左侧：任务系统 -->
+<div class="w-full lg:w-1/4 space-y-6">
+<div class="neon-card p-6 rounded-sm border-l-4 border-cyan-500">
+<h3 class="font-orbitron text-lg flex items-center gap-2 mb-6">
+<iconify-icon class="text-cyan-400 text-2xl" icon="mdi:target-variant"></iconify-icon>
+                        每日神经链路挑战
+                    </h3>
+<div class="space-y-6">
+<div>
+<div class="flex justify-between text-xs mb-2">
+<span class="text-gray-400">数据分包注入 (50份)</span>
+<span class="text-cyan-400">22 / 50</span>
+</div>
+<div class="h-1 w-full bg-gray-800 overflow-hidden">
+<div class="h-full bg-cyan-500 shadow-[0_0_10px_#00f3ff] w-[44%]"></div>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs mb-2">
+<span class="text-gray-400">深层同步维持 (300秒)</span>
+<span class="text-pink-500">105 / 300</span>
+</div>
+<div class="h-1 w-full bg-gray-800 overflow-hidden">
+<div class="h-full bg-pink-500 shadow-[0_0_10px_#ff00ff] w-[35%]"></div>
+</div>
+</div>
+</div>
+</div>
+<div class="neon-card p-6 rounded-sm">
+<h3 class="font-orbitron text-lg flex items-center gap-2 mb-4">
+<iconify-icon class="text-purple-500 text-2xl" icon="mdi:palette"></iconify-icon>
+                        SKIN_LAB 实验室
+                    </h3>
+<div class="grid grid-cols-2 gap-2">
+<button class="p-3 bg-cyan-900/20 border border-cyan-500/30 hover:border-cyan-400 text-[10px] text-cyan-400 font-bold tracking-tighter transition-all" onclick="changeSnakeColor('#00f3ff', 'CYBER_CYAN')">CYBER_CYAN</button>
+<button class="p-3 bg-pink-900/20 border border-pink-500/30 hover:border-pink-400 text-[10px] text-pink-400 font-bold tracking-tighter transition-all" onclick="changeSnakeColor('#ff00ff', 'LUST_PINK')">LUST_PINK</button>
+<button class="p-3 bg-green-900/20 border border-green-500/30 hover:border-green-400 text-[10px] text-green-400 font-bold tracking-tighter transition-all" onclick="changeSnakeColor('#39ff14', 'TOXIC_LIME')">TOXIC_LIME</button>
+<button class="p-3 bg-purple-900/20 border border-purple-500/30 hover:border-purple-400 text-[10px] text-purple-400 font-bold tracking-tighter transition-all" onclick="changeSnakeColor('#bc13fe', 'SYNTH_PURPLE')">SYNTH_PURPLE</button>
+</div>
+</div>
+</div>
+<!-- 中间：画布 -->
+<div class="w-full lg:w-1/2 flex flex-col items-center">
+<div class="w-full bg-black/80 border border-cyan-500/30 rounded-t-lg p-4 flex justify-between items-center px-10">
+<div class="flex gap-12">
+<div class="text-center">
+<p class="text-[10px] uppercase text-gray-500 font-bold">Current Score</p>
+<p class="text-3xl font-orbitron neon-text-blue" id="score-val">0000</p>
+</div>
+<div class="text-center">
+<p class="text-[10px] uppercase text-gray-500 font-bold">Neural Lv</p>
+<p class="text-3xl font-orbitron text-pink-500" id="level-val">01</p>
+</div>
+</div>
+<div class="text-right">
+<p class="text-[10px] uppercase text-gray-500 font-bold">Personal Record</p>
+<p class="text-3xl font-orbitron text-white opacity-80" id="high-score-val">0000</p>
+</div>
+</div>
+<div class="relative w-full aspect-square max-w-[600px] border-x border-b border-cyan-500/30 shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+<canvas class="w-full h-full bg-black cursor-crosshair" height="600" id="gameCanvas" width="600"></canvas>
+<!-- 浮层 -->
+<div class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/90 transition-opacity" id="game-overlay">
+<div class="text-center" id="start-view">
+<h2 class="font-orbitron text-4xl neon-text-blue mb-2">SYSTEM READY</h2>
+<p class="text-gray-500 mb-8 uppercase tracking-[0.4em]">Initialize Connection Protocol</p>
+<button class="btn-cyber px-12 py-4 text-xl" onclick="startGame()">EXECUTE_RUN</button>
+</div>
+<div class="hidden text-center" id="over-view">
+<h2 class="font-orbitron text-5xl text-red-600 mb-2 font-bold italic">SESSION TERMINATED</h2>
+<p class="text-gray-400 mb-10">Neural Stability Lost. Score: <span class="text-white" id="final-score">0</span></p>
+<button class="btn-cyber px-12 py-4 text-xl" onclick="startGame()">RETRY_SYNC</button>
+</div>
+</div>
+</div>
+<div class="mt-6 flex gap-12 text-[10px] uppercase tracking-widest text-gray-600 font-bold">
+<div class="flex items-center gap-2"><iconify-icon class="text-sm" icon="mdi:keyboard"></iconify-icon> WASD / 方向键 控制移动</div>
+<div class="flex items-center gap-2"><iconify-icon class="text-sm" icon="mdi:keyboard-space"></iconify-icon> 空格键 开始/暂停</div>
+<div class="flex items-center gap-2"><iconify-icon class="text-sm" icon="mdi:cog"></iconify-icon> 当前速度: <span id="speed-indicator">Normal</span></div>
+</div>
+</div>
+<!-- 右侧：排行榜 -->
+<div class="w-full lg:w-1/4 space-y-6">
+<div class="neon-card p-6 rounded-sm border-r-4 border-yellow-500">
+<h3 class="font-orbitron text-lg flex items-center gap-2 mb-6">
+<iconify-icon class="text-yellow-400 text-2xl" icon="mdi:signal"></iconify-icon>
+                        全球神经网络排行榜
+                    </h3>
+<div class="space-y-4" id="board-list">
+<!-- Mock Data -->
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5 group hover:bg-cyan-500/10 transition-colors">
+<div class="flex items-center gap-3">
+<span class="text-yellow-500 font-orbitron">01</span>
+<span class="text-xs uppercase font-bold tracking-widest">Aura_Neon</span>
+</div>
+<span class="text-cyan-400 font-orbitron">24,590</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5 group hover:bg-cyan-500/10 transition-colors">
+<div class="flex items-center gap-3">
+<span class="text-gray-400 font-orbitron">02</span>
+<span class="text-xs uppercase font-bold tracking-widest">Null_Ptr</span>
+</div>
+<span class="text-cyan-400 font-orbitron">19,200</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5 group hover:bg-cyan-500/10 transition-colors">
+<div class="flex items-center gap-3">
+<span class="text-orange-500 font-orbitron">03</span>
+<span class="text-xs uppercase font-bold tracking-widest">Glitch_God</span>
+</div>
+<span class="text-cyan-400 font-orbitron">15,400</span>
+</div>
+<div class="flex items-center justify-between p-3 bg-white/5 border border-white/5 opacity-50">
+<div class="flex items-center gap-3">
+<span class="text-gray-500 font-orbitron">04</span>
+<span class="text-xs uppercase font-bold tracking-widest">Ghost_In_Shell</span>
+</div>
+<span class="text-gray-300 font-orbitron">12,100</span>
+</div>
+</div>
+</div>
+<div class="neon-card p-6 rounded-sm">
+<div class="flex items-center justify-between mb-4">
+<h3 class="font-orbitron text-xs text-gray-400 uppercase tracking-widest">系统设置</h3>
+<iconify-icon class="text-cyan-400" icon="mdi:tune"></iconify-icon>
+</div>
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-xs uppercase text-gray-300">音效模拟器</span>
+<div class="w-10 h-5 bg-cyan-600 rounded-full relative cursor-pointer"><div class="absolute right-1 top-1 w-3 h-3 bg-white rounded-full"></div></div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-xs uppercase text-gray-300">边界防碰撞</span>
+<div class="w-10 h-5 bg-gray-700 rounded-full relative cursor-pointer"><div class="absolute left-1 top-1 w-3 h-3 bg-white rounded-full"></div></div>
+</div>
+<div class="mt-4 pt-4 border-t border-white/5">
+<p class="text-[10px] text-gray-500 uppercase mb-2">同步速度</p>
+<input class="w-full h-1 bg-gray-800 accent-cyan-500" max="5" min="1" type="range" value="3"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 5. ECharts 神经分析区 -->
+<section class="py-24 bg-black/60 border-y border-white/5" id="stats">
+<div class="container mx-auto px-4">
+<div class="text-center mb-16">
+<h2 class="font-orbitron text-3xl font-black neon-text-blue italic uppercase">Neural Activity Analysis</h2>
+<div class="w-24 h-1 bg-cyan-500 mx-auto mt-4"></div>
+<p class="mt-4 text-gray-500 text-sm tracking-widest uppercase">实时全球数据流稳定性监测</p>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+<div class="neon-card p-8 rounded-xl h-[400px]" id="scoreChart"></div>
+<div class="neon-card p-8 rounded-xl h-[400px]" id="activityChart"></div>
+</div>
+</div>
+</section>
+<!-- 6. 技术文档/Lore (The Lore) -->
+<section class="py-24 container mx-auto px-4" id="lore">
+<div class="max-w-4xl mx-auto">
+<h2 class="font-orbitron text-4xl font-black mb-16 text-center tracking-tighter">PROJECT: <span class="text-cyan-400">EVOLUTION</span></h2>
+<div class="relative space-y-24 before:absolute before:inset-y-0 before:left-1/2 before:-translate-x-px before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-cyan-500 before:to-transparent">
+<!-- Timeline Item 1 -->
+<div class="relative flex items-center justify-between group">
+<div class="w-[45%] text-right pr-8">
+<p class="font-orbitron text-pink-500 text-xl font-bold">1976</p>
+<h4 class="text-xl font-black text-white mt-2">比特时代的诞生</h4>
+<p class="mt-4 text-gray-500 leading-relaxed text-sm">最原始的 Blockade 协议，定义了“吞噬与增长”的基础逻辑。一切赛博神话的起点。</p>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-cyan-500 shadow-[0_0_15px_#00f3ff] z-10 border-4 border-black group-hover:scale-150 transition-transform"></div>
+<div class="w-[45%]"></div>
+</div>
+<!-- Timeline Item 2 -->
+<div class="relative flex items-center justify-between group">
+<div class="w-[45%]"></div>
+<div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-cyan-500 shadow-[0_0_15px_#00f3ff] z-10 border-4 border-black group-hover:scale-150 transition-transform"></div>
+<div class="w-[45%] pl-8">
+<p class="font-orbitron text-cyan-400 text-xl font-bold">1998</p>
+<h4 class="text-xl font-black text-white mt-2">贪吃蛇移动革命</h4>
+<p class="mt-4 text-gray-500 leading-relaxed text-sm">Snake II 在全球范围内普及，将简单的方格进化成了全球数亿人的共识逻辑。</p>
+</div>
+</div>
+<!-- Timeline Item 3 -->
+<div class="relative flex items-center justify-between group">
+<div class="w-[45%] text-right pr-8">
+<p class="font-orbitron text-purple-500 text-xl font-bold">2026</p>
+<h4 class="text-xl font-black text-white mt-2">神经同步：NEON-SNAKE</h4>
+<p class="mt-4 text-gray-500 leading-relaxed text-sm">通过神经接入设备，代码与思维融合。2026年3月31日，同步率达到历史最高峰值。</p>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-pink-500 shadow-[0_0_15px_#ff00ff] z-10 border-4 border-black group-hover:scale-150 transition-transform"></div>
+<div class="w-[45%]"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 7. FAQ Section -->
+<section class="py-24 bg-cyan-900/5" id="faq">
+<div class="container mx-auto px-4 max-w-3xl">
+<h2 class="font-orbitron text-center text-3xl font-bold mb-12">SYSTEM_LOG: <span class="text-cyan-400">FAQ</span></h2>
+<div class="space-y-4">
+<details class="group neon-card p-6 rounded-lg cursor-pointer transition-all">
+<summary class="list-none flex justify-between items-center font-bold text-white uppercase tracking-widest text-sm">
+                        为什么我的同步率（得分）突然下降？
+                        <iconify-icon class="group-open:rotate-180 transition-transform" icon="mdi:chevron-down"></iconify-icon>
+</summary>
+<p class="mt-4 text-gray-500 text-sm leading-relaxed">这通常是由于神经链路的不稳定或区域性服务器波动引起的。请检查你的虚拟接入套件是否已更新至 2026.3 版本。</p>
+</details>
+<details class="group neon-card p-6 rounded-lg cursor-pointer transition-all">
+<summary class="list-none flex justify-between items-center font-bold text-white uppercase tracking-widest text-sm">
+                        如何获得更多的个性化皮肤？
+                        <iconify-icon class="group-open:rotate-180 transition-transform" icon="mdi:chevron-down"></iconify-icon>
+</summary>
+<p class="mt-4 text-gray-500 text-sm leading-relaxed">你可以在全球排行榜中获得前 100 名的成就，或是在“神经链路挑战”中累积 1000 个数据点来解锁实验室权限。</p>
+</details>
+<details class="group neon-card p-6 rounded-lg cursor-pointer transition-all">
+<summary class="list-none flex justify-between items-center font-bold text-white uppercase tracking-widest text-sm">
+                        我可以离线运行 NEON-SNAKE 吗？
+                        <iconify-icon class="group-open:rotate-180 transition-transform" icon="mdi:chevron-down"></iconify-icon>
+</summary>
+<p class="mt-4 text-gray-500 text-sm leading-relaxed">由于神经同步协议需要实时校准，我们建议在 10G 网络环境下进行连接。虽然支持本地缓存模式，但得分将无法同步至全球排行榜。</p>
+</details>
+</div>
+</div>
+</section>
+<!-- 8. Footer -->
+<footer class="py-20 border-t border-white/5 bg-black">
+<div class="container mx-auto px-4">
+<div class="flex flex-col md:flex-row justify-between items-start gap-12">
+<div class="w-full md:w-1/3">
+<div class="flex items-center gap-3 mb-6">
+<div class="w-8 h-8 border border-cyan-400 flex items-center justify-center">
+<iconify-icon class="text-xl text-cyan-400" icon="mdi:snake"></iconify-icon>
+</div>
+<h2 class="font-orbitron font-black text-xl tracking-tighter">NEON-SNAKE <span class="text-pink-500">2026</span></h2>
+</div>
+<p class="text-gray-500 text-sm leading-relaxed uppercase tracking-tighter">
+                        代码驱动未来，神经链接你我。我们在 2026 年的世界中心，通过这根不断增长的数据链，重塑人类对娱乐与科技的定义。
+                    </p>
+<div class="flex gap-4 mt-8">
+<a class="w-10 h-10 border border-white/10 flex items-center justify-center hover:border-cyan-400 hover:text-cyan-400 transition-all" href="#"><iconify-icon icon="mdi:github"></iconify-icon></a>
+<a class="w-10 h-10 border border-white/10 flex items-center justify-center hover:border-cyan-400 hover:text-cyan-400 transition-all" href="#"><iconify-icon icon="mdi:twitter"></iconify-icon></a>
+<a class="w-10 h-10 border border-white/10 flex items-center justify-center hover:border-cyan-400 hover:text-cyan-400 transition-all" href="#"><iconify-icon icon="mdi:discord"></iconify-icon></a>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-20">
+<div>
+<h4 class="font-orbitron text-xs font-bold text-white uppercase tracking-widest mb-6">Navigation</h4>
+<ul class="space-y-4 text-xs text-gray-500 uppercase font-bold">
+<li><a class="hover:text-cyan-400" href="#hero">The Synergy</a></li>
+<li><a class="hover:text-cyan-400" href="#terminal">Game Engine</a></li>
+<li><a class="hover:text-cyan-400" href="#stats">Global API</a></li>
+<li><a class="hover:text-cyan-400" href="#faq">Core Support</a></li>
+</ul>
+</div>
+<div>
+<h4 class="font-orbitron text-xs font-bold text-white uppercase tracking-widest mb-6">Partners</h4>
+<ul class="space-y-4 text-xs text-gray-500 uppercase font-bold">
+<li><a class="hover:text-cyan-400" href="#">Neuralink v6</a></li>
+<li><a class="hover:text-cyan-400" href="#">CyberCore Systems</a></li>
+<li><a class="hover:text-cyan-400" href="#">Neon Labs</a></li>
+<li><a class="hover:text-cyan-400" href="#">SynthWave Dev</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-[10px] text-gray-600 uppercase tracking-widest">
+<p>© 2026 NEURAL DYNAMICS INC. ALL CODES ENCRYPTED.</p>
+<div class="flex gap-8 mt-4 md:mt-0">
+<a href="#">Privacy Protocol</a>
+<a href="#">Security Manifest</a>
+<a href="#">Neural Terms</a>
+</div>
+</div>
+</div>
+</footer>
+<script>
+        // 游戏核心变量
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreEl = document.getElementById('score-val');
+        const levelEl = document.getElementById('level-val');
+        const highScoreEl = document.getElementById('high-score-val');
+        const overlay = document.getElementById('game-overlay');
+        const finalScoreEl = document.getElementById('final-score');
+
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+
+        let snake = [{x: 10, y: 10}];
+        let food = {x: 15, y: 15};
+        let dx = 0; let dy = 0;
+        let score = 0;
+        let level = 1;
+        let gameActive = false;
+        let snakeColor = '#00f3ff';
+        let gameLoop = null;
+        let highScore = parseInt(localStorage.getItem('neonSnakeHighScore'), 10) || 0;
+
+        highScoreEl.innerText = String(highScore).padStart(4, '0');
+
+        function startGame() {
+            snake = [{x: 10, y: 10}, {x: 10, y: 11}, {x: 10, y: 12}];
+            dx = 0; dy = -1;
+            score = 0; level = 1;
+            scoreEl.innerText = "0000";
+            levelEl.innerText = "01";
+            gameActive = true;
+            overlay.classList.add('opacity-0');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+            }, 300);
+            document.getElementById('over-view').classList.add('hidden');
+            document.getElementById('start-view').classList.add('hidden');
+            
+            if (gameLoop) clearInterval(gameLoop);
+            runLoop();
+        }
+
+        function runLoop() {
+            const speed = 150 - (level * 10);
+            gameLoop = setInterval(() => {
+                update();
+                draw();
+            }, Math.max(speed, 50));
+        }
+
+        function update() {
+            const head = {x: snake[0].x + dx, y: snake[0].y + dy};
+
+            // 碰撞检测
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) return gameOver();
+            for (let part of snake) {
+                if (part.x === head.x && part.y === head.y) return gameOver();
+            }
+
+            snake.unshift(head);
+
+            if (head.x === food.x && head.y === food.y) {
+                score += 10;
+                scoreEl.innerText = String(score).padStart(4, '0');
+                if (score > highScore) {
+                    highScore = score;
+                    highScoreEl.innerText = String(highScore).padStart(4, '0');
+                    localStorage.setItem('neonSnakeHighScore', highScore);
+                }
+                if (score % 50 === 0) {
+                    level++;
+                    levelEl.innerText = String(level).padStart(2, '0');
+                    clearInterval(gameLoop);
+                    runLoop();
+                }
+                spawnFood();
+            } else {
+                snake.pop();
+            }
+        }
+
+        function draw() {
+            // 背景清理
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 画蛇
+            snake.forEach((part, index) => {
+                const alpha = 1 - (index / snake.length) * 0.7;
+                ctx.fillStyle = snakeColor;
+                ctx.globalAlpha = alpha;
+                ctx.shadowBlur = index === 0 ? 15 : 2;
+                ctx.shadowColor = snakeColor;
+                
+                const margin = index === 0 ? 1 : 2;
+                ctx.fillRect(part.x * gridSize + margin, part.y * gridSize + margin, gridSize - margin*2, gridSize - margin*2);
+            });
+
+            // 画食物
+            const pulse = 5 + Math.sin(Date.now() * 0.01) * 5;
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#ff00ff';
+            ctx.shadowBlur = pulse;
+            ctx.shadowColor = '#ff00ff';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function spawnFood() {
+            food = {
+                x: Math.floor(Math.random() * tileCount),
+                y: Math.floor(Math.random() * tileCount)
+            };
+            for (let part of snake) {
+                if (part.x === food.x && part.y === food.y) spawnFood();
+            }
+        }
+
+        function gameOver() {
+            gameActive = false;
+            clearInterval(gameLoop);
+            finalScoreEl.innerText = score;
+            overlay.classList.remove('hidden');
+            setTimeout(() => overlay.classList.remove('opacity-0'), 10);
+            document.getElementById('over-view').classList.remove('hidden');
+        }
+
+        function changeSnakeColor(color, name) {
+            snakeColor = color;
+            console.log("Skin changed to:", name);
+        }
+
+        // 键盘控制
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' && !gameActive) startGame();
+            const key = e.key.toLowerCase();
+            if ((key === 'w' || e.key === 'ArrowUp') && dy === 0) { dx = 0; dy = -1; }
+            if ((key === 's' || e.key === 'ArrowDown') && dy === 0) { dx = 0; dy = 1; }
+            if ((key === 'a' || e.key === 'ArrowLeft') && dx === 0) { dx = -1; dy = 0; }
+            if ((key === 'd' || e.key === 'ArrowRight') && dx === 0) { dx = 1; dy = 0; }
+        });
+
+        // ECharts 初始化
+        function initCharts() {
+            const scoreChart = echarts.init(document.getElementById('scoreChart'));
+            const activityChart = echarts.init(document.getElementById('activityChart'));
+
+            const scoreOption = {
+                title: { text: '全球实时高分趋势', textStyle: { color: '#00f3ff', fontFamily: 'Orbitron' } },
+                backgroundColor: 'transparent',
+                tooltip: { trigger: 'axis' },
+                xAxis: { type: 'category', data: ['08:00', '10:00', '12:00', '14:00', '16:00', '18:00', '20:00'], axisLabel: {color: '#666'} },
+                yAxis: { type: 'value', axisLabel: {color: '#666'}, splitLine: {lineStyle: {color: 'rgba(255,255,255,0.05)'}} },
+                series: [{
+                    data: [12000, 15400, 13200, 19800, 17500, 24590, 22100],
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: { color: '#00f3ff', width: 4 },
+                    areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: 'rgba(0,243,255,0.3)'}, {offset: 1, color: 'transparent'}]) }
+                }]
+            };
+
+            const activityOption = {
+                title: { text: '神经突触区域活跃度', textStyle: { color: '#ff00ff', fontFamily: 'Orbitron' } },
+                tooltip: { trigger: 'item' },
+                series: [{
+                    name: 'Activity',
+                    type: 'pie',
+                    radius: ['40%', '70%'],
+                    data: [
+                        { value: 1048, name: 'Asia_Sector', itemStyle: {color: '#00f3ff'} },
+                        { value: 735, name: 'Euro_Node', itemStyle: {color: '#ff00ff'} },
+                        { value: 580, name: 'Ameri_Link', itemStyle: {color: '#bc13fe'} },
+                        { value: 484, name: 'Oceania_Grid', itemStyle: {color: '#39ff14'} }
+                    ],
+                    label: { color: '#aaa' }
+                }]
+            };
+
+            scoreChart.setOption(scoreOption);
+            activityChart.setOption(activityOption);
+
+            window.addEventListener('resize', () => {
+                scoreChart.resize();
+                activityChart.resize();
+            });
+        }
+
+        // 初始化
+        window.onload = () => {
+            initCharts();
+            draw(); // 初始绘制静态画布
+        };
+    </script>
+</body>
+</html>

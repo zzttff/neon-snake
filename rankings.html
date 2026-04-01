@@ -37,12 +37,13 @@
 <div class="text-center mb-16">
 <h1 class="font-orbitron text-5xl font-black neon-text-blue italic uppercase">World Records</h1>
 <p class="text-gray-500 tracking-[0.3em] mt-4">实时神经连接排行榜 - 2026.03.31</p>
+<p class="mt-4 text-xs text-amber-500/90 font-orbitron uppercase tracking-widest border border-amber-500/30 inline-block px-4 py-2 rounded-lg">演示数据 · 非实时 API · 无后端同步</p>
 </div>
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 <!-- 排行榜列表 -->
 <div class="lg:col-span-1 space-y-4">
 <div class="glass-panel p-6 rounded-xl border-l-4 border-cyan-500">
-<h3 class="font-orbitron text-lg mb-6 flex justify-between">TOP_SYNAPSES <span class="text-cyan-400">API_LIVE</span></h3>
+<h3 class="font-orbitron text-lg mb-6 flex justify-between">TOP_SYNAPSES <span class="text-gray-500 text-[10px]">MOCK</span></h3>
 <div class="space-y-4">
 <div class="flex items-center justify-between p-3 bg-white/5 border border-white/5">
 <div class="flex items-center gap-4"><span class="text-yellow-500 font-bold">01</span><span>Cyber_Ghost</span></div>
@@ -78,35 +79,46 @@
 </div>
 </main>
 <script>
+        function rankingsChartFallback(id, msg) {
+            var el = document.getElementById(id);
+            if (el) el.innerHTML = '<p class="text-gray-500 text-sm p-6 text-center">' + (msg || '图表加载失败') + '</p>';
+        }
         window.onload = function() {
-            const line = echarts.init(document.getElementById('lineChart'));
-            const pie = echarts.init(document.getElementById('pieChart'));
-
-            line.setOption({
-                title: { text: '全球最高分趋势 (24H)', textStyle: { color: '#00f3ff', fontFamily: 'Orbitron' } },
-                xAxis: { type: 'category', data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'], axisLabel: {color: '#666'} },
-                yAxis: { type: 'value', axisLabel: {color: '#666'}, splitLine: {lineStyle: {color: 'rgba(255,255,255,0.05)'}} },
-                series: [{ data: [12000, 15000, 14000, 22000, 19000, 24590], type: 'line', smooth: true, itemStyle: {color: '#00f3ff'} }]
-            });
-
-            pie.setOption({
-                title: { text: '玩家区域分布', textStyle: { color: '#ff00ff', fontFamily: 'Orbitron' }, left: 'center' },
-                series: [{
-                    type: 'pie', radius: '50%',
-                    data: [
-                        {value: 40, name: '亚洲区', itemStyle: {color: '#00f3ff'}},
-                        {value: 25, name: '欧洲区', itemStyle: {color: '#ff00ff'}},
-                        {value: 20, name: '北美区', itemStyle: {color: '#bc13fe'}},
-                        {value: 15, name: '其他', itemStyle: {color: '#333'}}
-                    ],
-                    label: {color: '#aaa'}
-                }]
-            });
-
-            window.addEventListener('resize', () => {
-                line.resize();
-                pie.resize();
-            });
+            if (typeof echarts === 'undefined') {
+                rankingsChartFallback('lineChart');
+                rankingsChartFallback('pieChart');
+                return;
+            }
+            try {
+                var line = echarts.init(document.getElementById('lineChart'));
+                var pie = echarts.init(document.getElementById('pieChart'));
+                line.setOption({
+                    title: { text: '全球最高分趋势 (24H)', textStyle: { color: '#00f3ff', fontFamily: 'Orbitron' } },
+                    xAxis: { type: 'category', data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'], axisLabel: {color: '#666'} },
+                    yAxis: { type: 'value', axisLabel: {color: '#666'}, splitLine: {lineStyle: {color: 'rgba(255,255,255,0.05)'}} },
+                    series: [{ data: [12000, 15000, 14000, 22000, 19000, 24590], type: 'line', smooth: true, itemStyle: {color: '#00f3ff'} }]
+                });
+                pie.setOption({
+                    title: { text: '玩家区域分布', textStyle: { color: '#ff00ff', fontFamily: 'Orbitron' }, left: 'center' },
+                    series: [{
+                        type: 'pie', radius: '50%',
+                        data: [
+                            {value: 40, name: '亚洲区', itemStyle: {color: '#00f3ff'}},
+                            {value: 25, name: '欧洲区', itemStyle: {color: '#ff00ff'}},
+                            {value: 20, name: '北美区', itemStyle: {color: '#bc13fe'}},
+                            {value: 15, name: '其他', itemStyle: {color: '#333'}}
+                        ],
+                        label: {color: '#aaa'}
+                    }]
+                });
+                window.addEventListener('resize', function() {
+                    line.resize();
+                    pie.resize();
+                });
+            } catch (e) {
+                rankingsChartFallback('lineChart');
+                rankingsChartFallback('pieChart');
+            }
         };
     </script>
 </body>

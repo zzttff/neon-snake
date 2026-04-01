@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="assets/js/snake-core.js"></script>
 <style>
         :root {
             --neon-blue: #00f3ff;
@@ -107,6 +108,7 @@
 <div class="scanline"></div>
 <!-- 顶部 HUD -->
 <header class="w-full h-16 glass-panel border-b border-cyan-900 flex items-center justify-between px-8 z-20">
+<a class="font-orbitron text-xs text-cyan-400 hover:text-white shrink-0 mr-2" href="index.html">← PORTAL</a>
 <div class="flex items-center gap-4">
 <div class="w-10 h-10 neon-border rounded flex items-center justify-center bg-black">
 <iconify-icon class="text-2xl neon-text-blue" icon="mdi:snake"></iconify-icon>
@@ -372,7 +374,7 @@
 <p>1. <span class="text-pink-400">目标:</span> 操纵神经链（蛇）在虚拟矩阵中吞噬数据包（食物），增加序列长度并提升系统同步率（得分）。</p>
 <p>2. <span class="text-pink-400">控制:</span> 使用键盘 <span class="text-white bg-white/10 px-1">W/A/S/D</span> 或方向键改变移动方向。</p>
 <p>3. <span class="text-pink-400">限制:</span> 禁止发生自我碰撞。如果启用了“边缘碰撞”，触碰边界将导致系统崩溃。</p>
-<p>4. <span class="text-pink-400">等级:</span> 每收集10个数据包，系统将自动升级。升级后移动速度将永久提升 15%。</p>
+<p>4. <span class="text-pink-400">等级:</span> 与精简终端一致：每累计 <strong>50</strong> 分（每吞食一次 +10）升一级；升级后 tick 间隔按全局规则缩短。以下为概念包装，非工程指标。</p>
 </div>
 <button class="w-full mt-8 py-3 border-2 border-pink-500 text-pink-500 font-bold font-orbitron rounded hover:bg-pink-500 hover:text-black transition-all" onclick="toggleModal('help-modal')">
                 ACKNOWLEDGED
@@ -383,7 +385,6 @@
         © 2026 NEURAL DYNAMICS CORP. ALL RIGHTS RESERVED. // DATA ENCRYPTED WITH AES-512
     </footer>
 <script>
-        // 游戏核心逻辑
         const canvas = document.getElementById('game-canvas');
         const ctx = canvas.getContext('2d');
         const scoreEl = document.getElementById('score-display');
@@ -393,140 +394,47 @@
         const startScreen = document.getElementById('start-screen');
         const gameoverScreen = document.getElementById('gameover-screen');
         const finalScoreEl = document.getElementById('final-score');
-
-        const gridSize = 20;
-        const tileCount = canvas.width / gridSize;
-
-        let snake = [{ x: 10, y: 10 }];
-        let food = { x: 15, y: 15 };
-        let dx = 0;
-        let dy = 0;
-        let nextDx = 0;
-        let nextDy = 0;
-        let score = 0;
-        let highScore = parseInt(localStorage.getItem('neonSnakeHighScore'), 10) || 0;
-        let level = 1;
-        let gameLoop = null;
-        let gameActive = false;
         let snakeColor = '#00f3ff';
-        let baseSpeed = 150;
 
-        highScoreEl.innerText = String(highScore).padStart(4, '0');
-
-        function startGame() {
-            snake = [{ x: 10, y: 10 }, { x: 10, y: 11 }, { x: 10, y: 12 }];
-            score = 0;
-            level = 1;
-            nextDx = 0;
-            nextDy = -1;
-            scoreEl.innerText = "0000";
-            levelEl.innerText = "01";
-            gameActive = true;
-            overlay.classList.add('hidden');
-            startScreen.classList.add('hidden');
-            gameoverScreen.classList.add('hidden');
-            
-            if (gameLoop) clearInterval(gameLoop);
-            runGame();
-        }
-
-        function runGame() {
-            const speedMultiplier = document.getElementById('speed-range').value;
-            const currentSpeed = (baseSpeed - (speedMultiplier * 20)) - (level * 5);
-            
-            gameLoop = setInterval(() => {
-                update();
-                draw();
-            }, Math.max(currentSpeed, 50));
-        }
-
-        function update() {
-            dx = nextDx;
-            dy = nextDy;
-
-            const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-
-            // 碰撞检测 - 墙壁
-            const collisionOn = document.getElementById('collision-toggle').checked;
-            if (collisionOn) {
-                if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
-                    return gameOver();
-                }
-            } else {
-                if (head.x < 0) head.x = tileCount - 1;
-                if (head.x >= tileCount) head.x = 0;
-                if (head.y < 0) head.y = tileCount - 1;
-                if (head.y >= tileCount) head.y = 0;
-            }
-
-            // 碰撞检测 - 自己
-            for (let i = 0; i < snake.length; i++) {
-                if (head.x === snake[i].x && head.y === snake[i].y) {
-                    return gameOver();
-                }
-            }
-
-            snake.unshift(head);
-
-            // 吃食物
-            if (head.x === food.x && head.y === food.y) {
-                score += 10 * level;
-                scoreEl.innerText = String(score).padStart(4, '0');
-                if (score > highScore) {
-                    highScore = score;
-                    highScoreEl.innerText = String(highScore).padStart(4, '0');
-                    localStorage.setItem('neonSnakeHighScore', highScore);
-                }
-                
-                // 升级逻辑
-                if (snake.length % 10 === 0) {
-                    level++;
-                    levelEl.innerText = String(level).padStart(2, '0');
-                    clearInterval(gameLoop);
-                    runGame();
-                }
-                
-                spawnFood();
-            } else {
-                snake.pop();
-            }
-        }
-
-        function draw() {
-            // 清除画布
-            ctx.fillStyle = 'rgba(5, 5, 5, 0.4)'; // 拖尾效果
+        function drawCyber(api) {
+            const gridSize = api.getCellSize();
+            const tileCount = api.getTileCount();
+            const snake = api.getSnake();
+            const food = api.getFood();
+            const dx = api.getDx();
+            const dy = api.getDy();
+            ctx.fillStyle = 'rgba(5, 5, 5, 0.4)';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            // 画网格 (可选)
             ctx.strokeStyle = 'rgba(0, 243, 255, 0.05)';
             ctx.lineWidth = 1;
-            for(let i=0; i<tileCount; i++) {
-                ctx.beginPath(); ctx.moveTo(i*gridSize, 0); ctx.lineTo(i*gridSize, canvas.height); ctx.stroke();
-                ctx.beginPath(); ctx.moveTo(0, i*gridSize); ctx.lineTo(canvas.width, i*gridSize); ctx.stroke();
+            for (let i = 0; i < tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * gridSize, 0);
+                ctx.lineTo(i * gridSize, canvas.height);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(0, i * gridSize);
+                ctx.lineTo(canvas.width, i * gridSize);
+                ctx.stroke();
             }
-
-            // 画蛇
             snake.forEach((part, index) => {
                 const alpha = 1 - (index / snake.length) * 0.6;
                 ctx.shadowBlur = index === 0 ? 15 : 5;
                 ctx.shadowColor = snakeColor;
                 ctx.fillStyle = snakeColor;
                 ctx.globalAlpha = alpha;
-                
-                // 蛇头稍微大一点或不同形状
                 if (index === 0) {
                     ctx.fillRect(part.x * gridSize + 1, part.y * gridSize + 1, gridSize - 2, gridSize - 2);
-                    // 眼睛
                     ctx.fillStyle = '#fff';
                     ctx.shadowBlur = 0;
                     const eyeSize = 2;
-                    if (dx === 1) { // 向右
+                    if (dx === 1) {
                         ctx.fillRect(part.x * gridSize + 14, part.y * gridSize + 4, eyeSize, eyeSize);
                         ctx.fillRect(part.x * gridSize + 14, part.y * gridSize + 12, eyeSize, eyeSize);
                     } else if (dx === -1) {
                         ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 4, eyeSize, eyeSize);
                         ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 12, eyeSize, eyeSize);
-                    } else if (dy === -1) { // 向上
+                    } else if (dy === -1) {
                         ctx.fillRect(part.x * gridSize + 4, part.y * gridSize + 4, eyeSize, eyeSize);
                         ctx.fillRect(part.x * gridSize + 12, part.y * gridSize + 4, eyeSize, eyeSize);
                     } else {
@@ -537,8 +445,6 @@
                     ctx.fillRect(part.x * gridSize + 2, part.y * gridSize + 2, gridSize - 4, gridSize - 4);
                 }
             });
-
-            // 画食物
             const time = Date.now() * 0.005;
             const pulse = Math.sin(time) * 5 + 10;
             ctx.globalAlpha = 1;
@@ -546,75 +452,71 @@
             ctx.shadowColor = '#ff00ff';
             ctx.fillStyle = '#ff00ff';
             ctx.beginPath();
-            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/3, 0, Math.PI * 2);
+            ctx.arc(food.x * gridSize + gridSize / 2, food.y * gridSize + gridSize / 2, gridSize / 3, 0, Math.PI * 2);
             ctx.fill();
-            
-            // 食物外圈
             ctx.strokeStyle = '#fff';
             ctx.lineWidth = 1;
             ctx.stroke();
         }
 
-        function spawnFood() {
-            food = {
-                x: Math.floor(Math.random() * tileCount),
-                y: Math.floor(Math.random() * tileCount)
-            };
-            // 确保食物不在蛇身上
-            for(let part of snake) {
-                if(part.x === food.x && part.y === food.y) return spawnFood();
-            }
-        }
-
-        function gameOver() {
-            gameActive = false;
-            clearInterval(gameLoop);
-            finalScoreEl.innerText = score;
-            overlay.classList.remove('hidden');
-            gameoverScreen.classList.remove('hidden');
-            startScreen.classList.add('hidden');
-            
-            // 震动效果
-            canvas.style.transform = 'translate(5px, 5px)';
-            setTimeout(() => canvas.style.transform = 'translate(-5px, -5px)', 50);
-            setTimeout(() => canvas.style.transform = 'translate(0, 0)', 100);
-        }
-
-        // 输入处理
-        window.addEventListener('keydown', e => {
-            if (e.code === 'Space') {
-                if (!gameActive) startGame();
-                else {
-                    // 暂停功能切换
-                    if(gameLoop) {
-                        clearInterval(gameLoop);
-                        gameLoop = null;
-                    } else {
-                        runGame();
-                    }
-                }
-            }
-
-            const key = e.key.toLowerCase();
-            if ((key === 'w' || e.key === 'ArrowUp') && dy === 0) { nextDx = 0; nextDy = -1; }
-            if ((key === 's' || e.key === 'ArrowDown') && dy === 0) { nextDx = 0; nextDy = 1; }
-            if ((key === 'a' || e.key === 'ArrowLeft') && dx === 0) { nextDx = -1; nextDy = 0; }
-            if ((key === 'd' || e.key === 'ArrowRight') && dx === 0) { nextDx = 1; nextDy = 0; }
-            
-            if (key === 'r') { snakeColor = '#00f3ff'; }
+        const game = NeonSnakeCore.createGame({
+            canvas,
+            ctx,
+            wallModeGetter: function () {
+                return document.getElementById('collision-toggle').checked ? 'die' : 'wrap';
+            },
+            speedSliderGetter: function () {
+                return parseInt(document.getElementById('speed-range').value, 10) || NeonSnakeCore.RULES.speedSliderDefault;
+            },
+            onDraw: drawCyber,
+            onHud: function (h) {
+                scoreEl.innerText = String(h.score).padStart(4, '0');
+                levelEl.innerText = String(h.level).padStart(2, '0');
+                highScoreEl.innerText = String(h.highScore).padStart(4, '0');
+            },
+            onGameOver: function (o) {
+                finalScoreEl.innerText = o.score;
+                overlay.classList.remove('hidden');
+                gameoverScreen.classList.remove('hidden');
+                startScreen.classList.add('hidden');
+                canvas.style.transform = 'translate(5px, 5px)';
+                setTimeout(function () { canvas.style.transform = 'translate(-5px, -5px)'; }, 50);
+                setTimeout(function () { canvas.style.transform = 'translate(0, 0)'; }, 100);
+            },
+            onStarted: function () {
+                overlay.classList.add('hidden');
+                startScreen.classList.add('hidden');
+                gameoverScreen.classList.add('hidden');
+            },
+            spaceToStart: true,
+            pauseWithSpace: true
         });
 
-        // UI 辅助函数
+        game.reloadHighFromStorage();
+
+        function startGame() {
+            game.start();
+        }
+
+        window.addEventListener('keydown', function (e) {
+            game.handleKey(e);
+            const key = e.key.toLowerCase();
+            if (key === 'r') {
+                snakeColor = '#00f3ff';
+                drawCyber(game);
+            }
+        });
+
         function toggleModal(id) {
-            const modal = document.getElementById(id);
-            modal.classList.toggle('hidden');
+            document.getElementById(id).classList.toggle('hidden');
         }
 
         function changeSkin(color, el) {
             snakeColor = color;
             const btns = document.querySelectorAll('.skin-btn');
-            btns.forEach(b => b.classList.remove('border-white'));
+            btns.forEach(function (b) { b.classList.remove('border-white'); });
             if (el) el.classList.add('border-white');
+            drawCyber(game);
         }
 
         function changeTheme(type) {
@@ -625,14 +527,16 @@
             else body.style.background = '';
         }
 
-        // 更新时间
-        setInterval(() => {
+        setInterval(function () {
             const now = new Date();
             document.getElementById('current-time').innerText = now.toLocaleString('zh-CN', { hour12: false }).replace(/\//g, '-');
         }, 1000);
 
-        // 初始化绘制
-        draw();
+        document.getElementById('speed-range').addEventListener('input', function () {
+            game.rescheduleIfRunning();
+        });
+
+        drawCyber(game);
     </script>
 </body>
 </html>

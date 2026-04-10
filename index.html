@@ -1,110 +1,21 @@
 <!DOCTYPE html>
-
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<meta name="description" content="NEON-SNAKE 2026 — 赛博霓虹风网页贪吃蛇与神经同步主题门户。"/>
-<meta name="theme-color" content="#020205"/>
-<title>NEON-SNAKE 2026 | 官方门户</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet"/>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
-<style>
-        :root { --neon-blue: #00f3ff; --neon-pink: #ff00ff; --bg-dark: #020205; }
-        body { background-color: var(--bg-dark); color: #fff; font-family: 'Rajdhani', sans-serif; }
-        .font-orbitron { font-family: 'Orbitron', sans-serif; }
-        .neon-text-blue { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
-        .glass-panel { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .hero-gradient { background: radial-gradient(circle at 50% 50%, rgba(0, 243, 255, 0.1) 0%, transparent 70%); }
-        .cyber-grid { background-image: linear-gradient(rgba(0, 243, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 243, 255, 0.05) 1px, transparent 1px); background-size: 50px 50px; }
-    </style>
-</head>
-<body class="cyber-grid">
-<!-- 导航栏 -->
-<nav class="fixed top-0 w-full z-50 glass-panel h-20 flex items-center justify-between px-12">
-<div class="flex items-center gap-3">
-<iconify-icon class="text-3xl neon-text-blue" icon="mdi:snake"></iconify-icon>
-<span class="font-orbitron text-2xl font-black tracking-tighter">NEON-SNAKE <span class="text-pink-500">2026</span></span>
-</div>
-<div class="flex gap-10 font-orbitron text-sm uppercase tracking-widest">
-<a class="text-cyan-400" href="index.html">Home</a>
-<a class="hover:text-cyan-400 transition-colors" href="game.html">Play Now</a>
-<a class="hover:text-cyan-400 transition-colors" href="rankings.html">Leaderboard</a>
-<a class="hover:text-cyan-400 transition-colors" href="lore.html">About</a>
-</div>
-<a class="bg-cyan-500 text-black px-6 py-2 font-orbitron font-bold skew-x-[-15deg] hover:bg-white transition-all" href="game.html">INITIALIZE</a>
-</nav>
-<!-- Hero Section -->
-<section class="min-h-screen flex flex-col items-center justify-center text-center px-4 hero-gradient">
-<h1 class="font-orbitron text-8xl md:text-9xl font-black mb-6 animate-pulse">SYNAPSE</h1>
-<p class="max-w-2xl text-xl text-gray-400 tracking-widest leading-relaxed mb-12 uppercase">
-            下一代神经元同步游戏实验。2026年3月31日，正式进入无限进化模式。
-        </p>
-<div class="flex gap-6">
-<a class="bg-pink-600 px-12 py-4 text-xl font-orbitron font-black hover:scale-110 transition-transform" href="game.html">PLAY_SNAKE.EXE</a>
-<a class="border-2 border-white/20 px-12 py-4 text-xl font-orbitron hover:bg-white/10 transition-all" href="lore.html">TECHNICAL_SPECS</a>
-</div>
-</section>
-<!-- 特性介绍 -->
-<section class="py-32 container mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12">
-<div class="glass-panel p-10 rounded-2xl group hover:border-cyan-400 transition-all">
-<iconify-icon class="text-5xl text-cyan-400 mb-6" icon="mdi:brain"></iconify-icon>
-<h3 class="font-orbitron text-xl mb-4">Neural Interface</h3>
-<p class="text-gray-500 leading-relaxed">通过 10G 神经链路协议，实现 0.01ms 的零延迟操作反馈。</p>
-</div>
-<div class="glass-panel p-10 rounded-2xl group hover:border-pink-500 transition-all">
-<iconify-icon class="text-5xl text-pink-500 mb-6" icon="mdi:palette-swatch"></iconify-icon>
-<h3 class="font-orbitron text-xl mb-4">Cyber Skins</h3>
-<p class="text-gray-500 leading-relaxed">内置 50+ 款赛博发光皮肤，从电光蓝到多维幻影，定义你的存在。</p>
-</div>
-<div class="glass-panel p-10 rounded-2xl group hover:border-yellow-400 transition-all">
-<iconify-icon class="text-5xl text-yellow-400 mb-6" icon="mdi:trophy-variant"></iconify-icon>
-<h3 class="font-orbitron text-xl mb-4">Global Ranking</h3>
-<p class="text-gray-500 leading-relaxed">实时全球联网排名，与全世界顶尖“神经骇客”一决高下。</p>
-</div>
-</section>
-<!-- 数据面板 -->
-<section class="py-24 bg-black/50 border-y border-white/5">
-<div class="container mx-auto px-6 flex flex-wrap justify-between gap-12">
-<div class="text-center w-full md:w-auto">
-<p class="font-orbitron text-5xl font-bold neon-text-blue">4.2M</p>
-<p class="text-xs uppercase text-gray-500 mt-2 tracking-widest">Connected Users</p>
-</div>
-<div class="text-center w-full md:w-auto">
-<p class="font-orbitron text-5xl font-bold text-pink-500">128TB</p>
-<p class="text-xs uppercase text-gray-500 mt-2 tracking-widest">Data Consumed</p>
-</div>
-<div class="text-center w-full md:w-auto">
-<p class="font-orbitron text-5xl font-bold text-green-400">99.9%</p>
-<p class="text-xs uppercase text-gray-500 mt-2 tracking-widest">Sync Stability</p>
-</div>
-<div class="text-center w-full md:w-auto">
-<p class="font-orbitron text-5xl font-bold text-yellow-400">#01</p>
-<p class="text-xs uppercase text-gray-500 mt-2 tracking-widest">Web Game 2026</p>
-</div>
-</div>
-</section>
-<!-- 合作伙伴 -->
-<section class="py-32 text-center opacity-30">
-<p class="font-orbitron text-xs mb-10 tracking-[0.5em] text-gray-400">OFFICIAL_PARTNERS</p>
-<div class="flex flex-wrap justify-center gap-16 items-center">
-<iconify-icon class="text-6xl" icon="simple-icons:nvidia"></iconify-icon>
-<iconify-icon class="text-6xl" icon="simple-icons:intel"></iconify-icon>
-<iconify-icon class="text-6xl" icon="simple-icons:unrealengine"></iconify-icon>
-<iconify-icon class="text-6xl" icon="simple-icons:tesla"></iconify-icon>
-</div>
-</section>
-<!-- 页脚 -->
-<footer class="py-20 border-t border-white/5 text-center">
-<p class="font-orbitron text-gray-600 text-xs tracking-[0.3em] uppercase">© 2026 NEURAL DYNAMICS. ALL CODES ENCRYPTED.</p>
-<p class="mt-6 text-[10px] text-gray-500 font-orbitron uppercase tracking-widest">
-<a class="hover:text-cyan-400" href="cyber.html">赛博终端</a>
-<span class="mx-2 opacity-40">·</span>
-<a class="hover:text-cyan-400" href="cyber-full.html">单页完整版</a>
-</p>
-</footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="NEON-SNAKE 2026 — 赛博霓虹风网页贪吃蛇与神经同步主题门户。" />
+    <meta name="theme-color" content="#020205" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&family=Noto+Sans+SC:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <title>NEON-SNAKE 2026</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

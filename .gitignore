@@ -1,2 +1,6 @@
 .DS_Store
 .cursor/
+node_modules/
+dist/
+*.local
+.env*.local

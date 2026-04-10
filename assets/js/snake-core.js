@@ -1,4 +1,5 @@
 /**
+ * @deprecated 主站已迁移为 Vue SPA；权威实现见 `src/game/snakeCore.ts`。本文件仅保留供 legacy-static 等归档页参考。
  * NEON-SNAKE 共享规则（单源）：三页 game / cyber / cyber-full 须使用本模块，不得复制另一套计分或升级公式。
  * 规则：每食物 +10 分；得分 >0 且 score % 50 === 0 时升级；tick = max(50, 150 - level*10)，再乘速度滑杆系数（仅 cyber）。
  */

@@ -1,0 +1,70 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ns-bg-deep: #020205;
+  --ns-bg-terminal: #050505;
+  --ns-neon-cyan: #00f3ff;
+  --ns-neon-pink: #ff00ff;
+  --ns-neon-purple: #bc13fe;
+  --ns-neon-green: #39ff14;
+  --ns-glass-bg: rgba(255, 255, 255, 0.03);
+  --ns-glass-border: rgba(255, 255, 255, 0.1);
+  --ns-glass-bg-dark: rgba(0, 0, 0, 0.8);
+  --ns-duration-hover: 200ms;
+  --ns-duration-enter: 500ms;
+  --ns-font-display: 'Orbitron', sans-serif;
+  --ns-font-body: 'Rajdhani', 'Noto Sans SC', sans-serif;
+}
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply m-0 min-h-screen bg-ns-deep text-white;
+    font-family: var(--ns-font-body);
+    background-color: var(--ns-bg-deep);
+  }
+  #app {
+    @apply min-h-screen;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-ns-cyan;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply rounded-2xl border border-white/10 bg-[var(--ns-glass-bg)] backdrop-blur-[10px];
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+}
+
+@layer utilities {
+  .font-orbitron {
+    font-family: var(--ns-font-display);
+  }
+  .neon-text-blue {
+    color: var(--ns-neon-cyan);
+    text-shadow: 0 0 10px var(--ns-neon-cyan);
+  }
+  .neon-text-pink {
+    color: var(--ns-neon-pink);
+    text-shadow: 0 0 10px var(--ns-neon-pink);
+  }
+}
+
+/* 减少动效：由 CyberBackdrop / 扫描线使用 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
